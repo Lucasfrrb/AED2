@@ -106,9 +106,8 @@ class Program
             Console.WriteLine("=== SISTEMA ESCOLAR ===");
             Console.WriteLine("1 - Consultas");
             Console.WriteLine("2 - Cadastros");
-            Console.WriteLine("3 - Atribuir Nota a Aluno");
-            Console.WriteLine("4 - Salvar");
-            Console.WriteLine("5 - Sair");
+            Console.WriteLine("3 - Salvar");
+            Console.WriteLine("4 - Sair");
             Console.Write("Escolha uma opcao: ");
             
             string opcao = Console.ReadLine();
@@ -122,14 +121,11 @@ class Program
                     SubMenuCadastros();
                     break;
                 case "3":
-                    AtribuirNota();
-                    break;
-                case "4":
                     SalvarDados();
                     Console.WriteLine("Dados salvos com sucesso!");
                     Console.ReadKey();
                     break;
-                case "5":
+                case "4":
                     SalvarDados();
                     rodando = false;
                     break;
@@ -183,7 +179,8 @@ class Program
         Console.WriteLine("1 - Alunos");
         Console.WriteLine("2 - Disciplinas");
         Console.WriteLine("3 - Matriculas");
-        Console.WriteLine("4 - Voltar");
+        Console.WriteLine("4 - Atribuir Nota a Aluno");
+        Console.WriteLine("5 - Voltar");
         Console.Write("Escolha uma opcao: ");
         string opcao = Console.ReadLine();
 
@@ -199,6 +196,9 @@ class Program
                 CadastrarMatricula();
                 break;
             case "4":
+                AtribuirNota();
+                break;
+            case "5":
                 break;
             default:
                 Console.WriteLine("Opcao invalida!");
@@ -279,28 +279,34 @@ class Program
             return;
         }
 
-        int matriculaAluno = LerInt("Digite a matricula do aluno: ");
-        Aluno aluno = BuscarAluno(matriculaAluno.ToString());
-        if (aluno == null)
+        Aluno aluno = null;
+        while (aluno == null)
         {
-            Console.WriteLine("Aluno nao encontrado.");
-            Console.ReadKey();
-            return;
+            Console.Write("Digite a matricula ou nome do aluno: ");
+            string buscaAluno = Console.ReadLine();
+            aluno = BuscarAluno(buscaAluno);
+            if (aluno == null)
+            {
+                Console.WriteLine("Aluno nao encontrado. Tente novamente.");
+            }
         }
 
-        int codDisciplina = LerInt("Digite o codigo da disciplina: ");
-        Disciplina disciplina = BuscarDisciplina(codDisciplina.ToString());
-        if (disciplina == null)
+        Disciplina disciplina = null;
+        while (disciplina == null)
         {
-            Console.WriteLine("Disciplina nao encontrada.");
-            Console.ReadKey();
-            return;
+            Console.Write("Digite o codigo ou nome da disciplina: ");
+            string buscaDisciplina = Console.ReadLine();
+            disciplina = BuscarDisciplina(buscaDisciplina);
+            if (disciplina == null)
+            {
+                Console.WriteLine("Disciplina nao encontrada. Tente novamente.");
+            }
         }
 
         for (int i = 0; i < qtdMatriculas; i++)
         {
             Matricula existente = vetorMatriculas[i];
-            if (existente.Matricula_Aluno == matriculaAluno && existente.Cod_Disciplina == codDisciplina)
+            if (existente.Matricula_Aluno == aluno.Matricula_Aluno && existente.Cod_Disciplina == disciplina.Cod_Disciplina)
             {
                 Console.WriteLine("Este aluno ja esta matriculado nesta disciplina.");
                 Console.ReadKey();
@@ -309,8 +315,8 @@ class Program
         }
 
         Matricula m = new Matricula();
-        m.Matricula_Aluno = matriculaAluno;
-        m.Cod_Disciplina = codDisciplina;
+        m.Matricula_Aluno = aluno.Matricula_Aluno;
+        m.Cod_Disciplina = disciplina.Cod_Disciplina;
         m.Nota1 = 0;
         m.Nota2 = 0;
 
@@ -324,28 +330,34 @@ class Program
     static void AtribuirNota()
     {
         Console.Clear();
-        int matriculaAluno = LerInt("Digite a matricula do aluno: ");
-        Aluno aluno = BuscarAluno(matriculaAluno.ToString());
-        if (aluno == null)
+        Aluno aluno = null;
+        while (aluno == null)
         {
-            Console.WriteLine("Aluno nao encontrado.");
-            Console.ReadKey();
-            return;
+            Console.Write("Digite a matricula ou nome do aluno: ");
+            string buscaAluno = Console.ReadLine();
+            aluno = BuscarAluno(buscaAluno);
+            if (aluno == null)
+            {
+                Console.WriteLine("Aluno nao encontrado. Tente novamente.");
+            }
         }
 
-        int codDisciplina = LerInt("Digite o codigo da disciplina: ");
-        Disciplina disciplina = BuscarDisciplina(codDisciplina.ToString());
-        if (disciplina == null)
+        Disciplina disciplina = null;
+        while (disciplina == null)
         {
-            Console.WriteLine("Disciplina nao encontrada.");
-            Console.ReadKey();
-            return;
+            Console.Write("Digite o codigo ou nome da disciplina: ");
+            string buscaDisciplina = Console.ReadLine();
+            disciplina = BuscarDisciplina(buscaDisciplina);
+            if (disciplina == null)
+            {
+                Console.WriteLine("Disciplina nao encontrada. Tente novamente.");
+            }
         }
 
         Matricula matricula = null;
         for (int i = 0; i < qtdMatriculas; i++)
         {
-            if (vetorMatriculas[i].Matricula_Aluno == matriculaAluno && vetorMatriculas[i].Cod_Disciplina == codDisciplina)
+            if (vetorMatriculas[i].Matricula_Aluno == aluno.Matricula_Aluno && vetorMatriculas[i].Cod_Disciplina == disciplina.Cod_Disciplina)
             {
                 matricula = vetorMatriculas[i];
                 break;
@@ -407,20 +419,23 @@ class Program
     static void ListarAlunosPorDisciplina()
     {
         Console.Clear();
-        int codDisciplina = LerInt("Digite o codigo da disciplina: ");
-        Disciplina disciplina = BuscarDisciplina(codDisciplina.ToString());
-        if (disciplina == null)
+        Disciplina disciplina = null;
+        while (disciplina == null)
         {
-            Console.WriteLine("Disciplina nao encontrada.");
-            Console.ReadKey();
-            return;
+            Console.Write("Digite o codigo ou nome da disciplina: ");
+            string buscaDisciplina = Console.ReadLine();
+            disciplina = BuscarDisciplina(buscaDisciplina);
+            if (disciplina == null)
+            {
+                Console.WriteLine("Disciplina nao encontrada. Tente novamente.");
+            }
         }
 
         Console.WriteLine($"=== ALUNOS MATRICULADOS EM {disciplina.Nome_Disciplina} ===");
         bool encontrou = false;
         for (int i = 0; i < qtdMatriculas; i++)
         {
-            if (vetorMatriculas[i].Cod_Disciplina == codDisciplina)
+            if (vetorMatriculas[i].Cod_Disciplina == disciplina.Cod_Disciplina)
             {
                 Aluno aluno = BuscarAluno(vetorMatriculas[i].Matricula_Aluno.ToString());
                 if (aluno != null)
@@ -443,20 +458,23 @@ class Program
     static void ListarDisciplinasPorAluno()
     {
         Console.Clear();
-        int matriculaAluno = LerInt("Digite a matricula do aluno: ");
-        Aluno aluno = BuscarAluno(matriculaAluno.ToString());
-        if (aluno == null)
+        Aluno aluno = null;
+        while (aluno == null)
         {
-            Console.WriteLine("Aluno nao encontrado.");
-            Console.ReadKey();
-            return;
+            Console.Write("Digite a matricula ou nome do aluno: ");
+            string buscaAluno = Console.ReadLine();
+            aluno = BuscarAluno(buscaAluno);
+            if (aluno == null)
+            {
+                Console.WriteLine("Aluno nao encontrado. Tente novamente.");
+            }
         }
 
         Console.WriteLine($"=== DISCIPLINAS MATRICULADAS POR {aluno.Nome_Aluno} ===");
         bool encontrou = false;
         for (int i = 0; i < qtdMatriculas; i++)
         {
-            if (vetorMatriculas[i].Matricula_Aluno == matriculaAluno)
+            if (vetorMatriculas[i].Matricula_Aluno == aluno.Matricula_Aluno)
             {
                 Disciplina disciplina = BuscarDisciplina(vetorMatriculas[i].Cod_Disciplina.ToString());
                 if (disciplina != null)
