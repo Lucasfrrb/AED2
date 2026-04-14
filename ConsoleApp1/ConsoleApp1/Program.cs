@@ -85,21 +85,26 @@ class Matricula
 
 class Program
 {
+    // Armazenamento em memória para rápida manipulação durante a execução.
+    // Os contadores 'qtd' controlam o número de posições efetivamente ocupadas.
     static Aluno[] vetorAlunos = new Aluno[100];
     static int qtdAlunos = 0;
     
     static Disciplina[] vetorDisciplinas = new Disciplina[100];
     static int qtdDisciplinas = 0;
     
+    // O limite de matrículas é maior para permitir a relação N para N (Vários alunos em várias disciplinas)
     static Matricula[] vetorMatriculas = new Matricula[300];
     static int qtdMatriculas = 0;
 
     static void Main(string[] args)
     {
+        // Popula os vetores em memória a partir da base de dados antes de iniciar a interação
         CarregarDados();
 
         bool rodando = true;
 
+        // Mantém o menu principal ativo em loop até que o usuário opte por encerrar o sistema
         while (rodando)
         {
             Console.Clear();
@@ -126,6 +131,7 @@ class Program
                     Console.ReadKey();
                     break;
                 case "4":
+                    // Garante a persistência dos dados recém-manipulados antes do encerramento final
                     SalvarDados();
                     rodando = false;
                     break;
@@ -209,6 +215,7 @@ class Program
 
     static void CadastrarAluno()
     {
+        // Validação de segurança para não ultrapassar a capacidade máxima definida para o sistema
         if (qtdAlunos >= 100)
         {
             Console.WriteLine("Erro: Limite maximo de alunos atingido!");
@@ -221,6 +228,7 @@ class Program
 
         int idade = LerInt("Digite a idade: ");
 
+        // Geração de ID sequencial e único: baseia-se no ID do último aluno cadastrado
         int novaMatricula = 1;
         if (qtdAlunos > 0)
         {
@@ -241,6 +249,7 @@ class Program
 
     static void CadastrarDisciplina()
     {
+        // Validação de segurança do limite de disciplinas
         if (qtdDisciplinas >= 100)
         {
             Console.WriteLine("Erro: Limite maximo de disciplinas atingido!");
@@ -252,6 +261,7 @@ class Program
         string nome = Console.ReadLine();
         double notaMinima = LerDouble("Digite a nota minima: ");
 
+        // Geração de ID sequencial e único para a disciplina
         int novoCodigo = 1;
         if (qtdDisciplinas > 0)
         {
@@ -279,6 +289,7 @@ class Program
             return;
         }
 
+        // Restrição de negócio: Só permite matricular se o aluno existir na base de dados
         Aluno aluno = null;
         while (aluno == null)
         {
@@ -291,6 +302,7 @@ class Program
             }
         }
 
+        // Restrição de negócio: Só permite matricular se a disciplina existir na base de dados
         Disciplina disciplina = null;
         while (disciplina == null)
         {
@@ -303,6 +315,7 @@ class Program
             }
         }
 
+        // Regra de validação: Impede que o mesmo aluno seja matriculado em duplicidade na mesma disciplina
         for (int i = 0; i < qtdMatriculas; i++)
         {
             Matricula existente = vetorMatriculas[i];
@@ -330,6 +343,8 @@ class Program
     static void AtribuirNota()
     {
         Console.Clear();
+
+        // Identificação dos vínculos para atribuição correta das notas
         Aluno aluno = null;
         while (aluno == null)
         {
@@ -354,6 +369,7 @@ class Program
             }
         }
 
+        // Busca o registro de matrícula exato que estabelece a relação entre o aluno e a disciplina escolhidos
         Matricula matricula = null;
         for (int i = 0; i < qtdMatriculas; i++)
         {
@@ -364,6 +380,7 @@ class Program
             }
         }
 
+        // Bloqueio de inconsistência: Não permite lançar notas se não houver matrícula formalizada
         if (matricula == null)
         {
             Console.WriteLine("Aluno nao esta matriculado nesta disciplina.");
@@ -433,6 +450,8 @@ class Program
 
         Console.WriteLine($"=== ALUNOS MATRICULADOS EM {disciplina.Nome_Disciplina} ===");
         bool encontrou = false;
+
+        // Relacionamento inverso: Fixa a disciplina e mapeia todos os alunos contidos nela através das matrículas
         for (int i = 0; i < qtdMatriculas; i++)
         {
             if (vetorMatriculas[i].Cod_Disciplina == disciplina.Cod_Disciplina)
@@ -440,6 +459,8 @@ class Program
                 Aluno aluno = BuscarAluno(vetorMatriculas[i].Matricula_Aluno.ToString());
                 if (aluno != null)
                 {
+                    // Regra de aprovação escolar: Calcula a média do aluno nesta matrícula específica
+                    // e compara com o critério mínimo estabelecido no cadastro da disciplina.
                     double media = (vetorMatriculas[i].Nota1 + vetorMatriculas[i].Nota2) / 2.0;
                     string status = (media >= disciplina.Nota_Minima) ? "APROVADO" : "REPROVADO";
                     Console.WriteLine($"Matricula: {aluno.Matricula_Aluno} | Nome: {aluno.Nome_Aluno} | Nota1: {vetorMatriculas[i].Nota1} | Nota2: {vetorMatriculas[i].Nota2} | Media: {media} | Status: {status}");
@@ -472,6 +493,8 @@ class Program
 
         Console.WriteLine($"=== DISCIPLINAS MATRICULADAS POR {aluno.Nome_Aluno} ===");
         bool encontrou = false;
+
+        // Relacionamento direto: Fixa o aluno e mapeia todas as disciplinas em que ele está inscrito
         for (int i = 0; i < qtdMatriculas; i++)
         {
             if (vetorMatriculas[i].Matricula_Aluno == aluno.Matricula_Aluno)
@@ -479,6 +502,7 @@ class Program
                 Disciplina disciplina = BuscarDisciplina(vetorMatriculas[i].Cod_Disciplina.ToString());
                 if (disciplina != null)
                 {
+                    // Repete a regra de avaliação escolar sob a ótica do histórico do aluno
                     double media = (vetorMatriculas[i].Nota1 + vetorMatriculas[i].Nota2) / 2.0;
                     string status = (media >= disciplina.Nota_Minima) ? "APROVADO" : "REPROVADO";
                     Console.WriteLine($"Codigo: {disciplina.Cod_Disciplina} | Nome: {disciplina.Nome_Disciplina} | Nota1: {vetorMatriculas[i].Nota1} | Nota2: {vetorMatriculas[i].Nota2} | Media: {media} | Status: {status}");
@@ -494,8 +518,12 @@ class Program
         Console.ReadKey();
     }
 
+    // --- LÓGICA DE BUSCA ---
+
     static Disciplina BuscarDisciplina(string busca)
     {
+        // Implementa busca híbrida: identifica automaticamente se a entrada do usuário é um ID numérico 
+        // ou uma string (nome do registro), tornando o sistema tolerante a diferentes métodos de pesquisa.
         bool ehNumero = int.TryParse(busca, out int codigoBuscado);
 
         for (int i = 0; i < qtdDisciplinas; i++)
@@ -515,6 +543,7 @@ class Program
 
     static int LerInt(string mensagem)
     {
+        // Garante a integridade dos dados impedindo que o fluxo prossiga com valores inválidos (Ex: texto no lugar da idade)
         while (true)
         {
             Console.Write(mensagem);
@@ -537,6 +566,7 @@ class Program
 
     static Aluno BuscarAluno(string busca)
     {
+        // Replica a mesma lógica híbrida de pesquisa por ID/Texto utilizada nas disciplinas.
         bool ehNumero = int.TryParse(busca, out int matriculaBuscada);
 
         for (int i = 0; i < qtdAlunos; i++)
@@ -554,6 +584,8 @@ class Program
         }
         return null; 
     }
+
+    // --- LÓGICA DE PERSISTÊNCIA ---
 
     static void CarregarDados()
     {
@@ -573,6 +605,8 @@ class Program
                     string linha;
                     while ((linha = sr.ReadLine()) != null)
                     {
+                        // Deserialização de texto plano para objetos C# 
+                        // com validação de estrutura da linha (3 atributos) para evitar corrupção de dados
                         string[] dados = linha.Split(';');
                         if (dados.Length == 3)
                         {
@@ -605,6 +639,7 @@ class Program
                     string linha;
                     while ((linha = sr.ReadLine()) != null)
                     {
+                        // Reconstrução do banco de disciplinas a partir do .dat
                         string[] dados = linha.Split(';');
                         if (dados.Length == 3)
                         {
@@ -637,6 +672,7 @@ class Program
                     string linha;
                     while ((linha = sr.ReadLine()) != null)
                     {
+                        // Reconstrução dos vínculos entre Alunos e Disciplinas (espera 4 atributos no arquivo)
                         string[] dados = linha.Split(';');
                         if (dados.Length == 4)
                         {
@@ -670,6 +706,7 @@ class Program
     {
         using (StreamWriter sw = new StreamWriter("Alunos.dat"))
         {
+            // Serialização em formato CSV customizado (delimitado por ;) para facilitar a leitura futura
             for (int i = 0; i < qtdAlunos; i++)
             {
                 Aluno a = vetorAlunos[i];
